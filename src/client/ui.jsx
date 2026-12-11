@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 // ---------- 工具 ----------
 
@@ -78,3 +78,22 @@ export function CopyButton({ text, ...props }) {
 }
 
 export const ErrorText = ({ children }) => children && <p className="text-sm text-danger">{children}</p>;
+
+/** 居中弹窗：点遮罩或按 Esc 关闭 */
+export function Modal({ onClose, children }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/30 p-4 backdrop-blur-sm" onClick={onClose}>
+      <div
+        className="w-full max-w-md space-y-4 rounded-2xl bg-white p-6 shadow-xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}

@@ -68,10 +68,14 @@ function PasteView({ paste }) {
 
   return (
     <>
-      <p className="text-xs text-slate-400">
-        创建于 {formatTime(paste.createdAt)}
-        {paste.expiresAt && ` · ${formatTime(paste.expiresAt)} 过期`}
-      </p>
+      <div className="flex flex-wrap items-center gap-2 text-sm font-medium lg:text-base">
+        <Badge className="bg-white/80 text-slate-600">🕒 创建于 {formatTime(paste.createdAt)}</Badge>
+        {paste.expiresAt ? (
+          <Badge className="bg-amber-100 text-amber-700">⏳ {formatTime(paste.expiresAt)} 过期</Badge>
+        ) : (
+          <Badge className="bg-emerald-100 text-emerald-700">♾️ 永久有效</Badge>
+        )}
+      </div>
 
       {paste.content && (
         <Card className="relative">
@@ -108,3 +112,7 @@ function PasteView({ paste }) {
     </>
   );
 }
+
+const Badge = ({ className, children }) => (
+  <span className={`rounded-full border border-white/60 px-3 py-1 shadow-sm ${className}`}>{children}</span>
+);

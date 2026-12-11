@@ -2,7 +2,7 @@ import { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { HTTPException } from 'hono/http-exception';
 import { v4 as uuid } from 'uuid';
-import { EXPIRES, normPath, toK, sha256, checkPath, checkPaste } from './shared.js';
+import { EXPIRES, normPath, randomPath, toK, sha256, checkPath, checkPassword, checkPaste } from './shared.js';
 
 const DAY = 86400000;
 const PAGE_SIZE = 20;
@@ -11,8 +11,6 @@ const PREVIEW_LEN = 20;
 const fail = (status, message) => {
   throw new HTTPException(status, { message });
 };
-const randomPath = () =>
-  Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => '0123456789abcdefghijklmnopqrstuvwxyz'[b % 36]).join('');
 const isExpired = (row) => row.expires_at != null && row.expires_at <= Date.now();
 const fileKeys = (row) => JSON.parse(row.files).map((f) => `${row.path}/${f.id}`);
 const isAdmin = async (c) => !!c.env.ADMIN_PASSWORD && getCookie(c, 'admin') === (await sha256(c.env.ADMIN_PASSWORD));
@@ -61,7 +59,7 @@ app.post('/api/pastes', async (c) => {
   const password = form.get('password') ?? '';
   const expiresIn = form.get('expiresIn') || 'never';
 
-  const error = checkPath(customPath) || checkPaste(content, files) || (!(expiresIn in EXPIRES) && '过期时间无效');
+  const error = checkPath(customPath) || checkPassword(password) || checkPaste(content, files) || (!(expiresIn in EXPIRES) && '过期时间无效');
   if (error) fail(400, error);
 
   const now = Date.now();
