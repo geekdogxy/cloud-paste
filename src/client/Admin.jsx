@@ -68,7 +68,7 @@ export default function Admin() {
                 <th>Path</th>
                 <th className="hidden md:table-cell">内容摘要</th>
                 <th>文件</th>
-                <th>🔒 密码</th>
+                <th>密码</th>
                 <th className="hidden sm:table-cell">过期时间</th>
                 <th className="hidden md:table-cell">创建时间</th>
                 <th />
@@ -89,9 +89,9 @@ export default function Admin() {
                   </td>
                   <td className="hidden text-slate-500 md:table-cell">{item.preview}</td>
                   <td>{item.fileCount}</td>
-                  <td className="max-w-32 truncate font-mono">{item.k ? fromK(item.k) : ''}</td>
-                  <td className="hidden sm:table-cell">{formatTime(item.expiresAt)}</td>
-                  <td className="hidden md:table-cell">{formatTime(item.createdAt)}</td>
+                  <td>{item.k && <PasswordCell k={item.k} />}</td>
+                  <td className="hidden sm:table-cell">{formatTime(item.expiresAt, true)}</td>
+                  <td className="hidden md:table-cell">{formatTime(item.createdAt, true)}</td>
                   <td>
                     <Button variant="danger" onClick={() => remove(item)}>
                       删除
@@ -120,6 +120,23 @@ export default function Admin() {
         </div>
       </Card>
     </Layout>
+  );
+}
+
+/** 默认显示库里存的值，点眼睛切换明文 */
+function PasswordCell({ k }) {
+  const [plain, setPlain] = useState(false);
+  return (
+    <span className="flex items-center gap-1">
+      <span className="max-w-24 truncate font-mono">{plain ? fromK(k) : k}</span>
+      <button
+        onClick={() => setPlain(!plain)}
+        title={plain ? '显示存储值' : '显示原始密码'}
+        className="cursor-pointer rounded-lg px-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+      >
+        {plain ? '🙈' : '👁'}
+      </button>
+    </span>
   );
 }
 

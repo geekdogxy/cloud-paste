@@ -13,7 +13,10 @@ export async function api(url, options) {
 export const formatSize = (n) =>
   n < 1024 ? `${n} B` : n < 1024 ** 2 ? `${(n / 1024).toFixed(1)} KB` : `${(n / 1024 ** 2).toFixed(1)} MB`;
 
-export const formatTime = (ts) => (ts ? new Date(ts).toLocaleString('zh-CN', { hour12: false }) : '永久');
+const SHORT_TIME = { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
+/** short：省略年份和秒，用于表格 */
+export const formatTime = (ts, short = false) =>
+  ts ? new Date(ts).toLocaleString('zh-CN', { hour12: false, ...(short && SHORT_TIME) }) : '永久';
 
 export const isImage = (type = '') => type.startsWith('image/');
 
