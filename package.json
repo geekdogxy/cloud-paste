@@ -1,0 +1,28 @@
+{
+  "name": "cloud-paste",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "scripts": {
+    "dev": "cf dev",
+    "build": "cf build",
+    "deploy": "cf deploy --secrets-file .env.production",
+    "ci:deploy": "pnpm db:migrate && cf deploy --prebuilt",
+    "db:migrate:local": "cf d1 migrations apply 100d901d-1a3a-46de-a532-066ee8dc0f8f --local",
+    "db:migrate": "cf d1 migrations apply 100d901d-1a3a-46de-a532-066ee8dc0f8f"
+  },
+  "dependencies": {
+    "hono": "^5.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "uuid": "^14.0.3"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.0.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cf": "^1.0.0",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2"
+  }
+}
