@@ -6,6 +6,7 @@ import { EXPIRES, normPath, toK, sha256, checkPath, checkPaste } from './shared.
 
 const DAY = 86400000;
 const PAGE_SIZE = 20;
+const PREVIEW_LEN = 20;
 
 const fail = (status, message) => {
   throw new HTTPException(status, { message });
@@ -156,14 +157,17 @@ app.get('/api/admin/pastes', requireAdmin, async (c) => {
   const where = "WHERE path LIKE ? ESCAPE '\\'";
   const [list, count] = await c.env.DB.batch([
     c.env.DB.prepare(
-      `SELECT id, path, substr(content, 1, 50) AS preview, json_array_length(files) AS fileCount,
-              password IS NOT NULL AS hasPassword, expires_at AS expiresAt, created_at AS createdAt
+      `SELECT id, path, substr(content, 1, ${PREVIEW_LEN + 1}) AS preview, json_array_length(files) AS fileCount,
+              password AS k, expires_at AS expiresAt, created_at AS createdAt
        FROM pastes ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`,
     ).bind(q, PAGE_SIZE, (page - 1) * PAGE_SIZE),
     c.env.DB.prepare(`SELECT count(*) AS total FROM pastes ${where}`).bind(q),
   ]);
   return c.json({
-    items: list.results.map((r) => ({ ...r, hasPassword: !!r.hasPassword })),
+    items: list.results.map((r) => ({
+      ...r,
+      preview: r.preview?.length > PREVIEW_LEN ? `${r.preview.slice(0, PREVIEW_LEN)}…` : r.preview,
+    })),
     total: count.results[0].total,
   });
 });

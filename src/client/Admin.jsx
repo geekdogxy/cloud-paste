@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { fromK } from '../shared.js';
 import { api, formatTime, Layout, Card, Button, Input, ErrorText } from './ui.jsx';
 
 const PAGE_SIZE = 20;
@@ -67,7 +68,7 @@ export default function Admin() {
                 <th>Path</th>
                 <th className="hidden md:table-cell">内容摘要</th>
                 <th>文件</th>
-                <th>🔒</th>
+                <th>🔒 密码</th>
                 <th className="hidden sm:table-cell">过期时间</th>
                 <th className="hidden md:table-cell">创建时间</th>
                 <th />
@@ -86,9 +87,9 @@ export default function Admin() {
                       {item.path}
                     </a>
                   </td>
-                  <td className="hidden max-w-48 truncate text-slate-500 md:table-cell lg:max-w-72">{item.preview}</td>
-                  <td>{item.fileCount || ''}</td>
-                  <td>{item.hasPassword ? '🔒' : ''}</td>
+                  <td className="hidden text-slate-500 md:table-cell">{item.preview}</td>
+                  <td>{item.fileCount}</td>
+                  <td className="max-w-32 truncate font-mono">{item.k ? fromK(item.k) : ''}</td>
                   <td className="hidden sm:table-cell">{formatTime(item.expiresAt)}</td>
                   <td className="hidden md:table-cell">{formatTime(item.createdAt)}</td>
                   <td>

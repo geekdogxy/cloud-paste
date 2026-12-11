@@ -10,6 +10,8 @@ export const normPath = (p = '') => p.trim().toLowerCase().replace(/^\/+|\/+$/g,
 const toBase64 = (bytes) => btoa(String.fromCharCode(...bytes));
 /** 密码 → k：UTF-8 字节再 base64（直接 btoa 中文会报错） */
 export const toK = (password) => toBase64(new TextEncoder().encode(password));
+/** k → 明文密码 */
+export const fromK = (k) => new TextDecoder().decode(Uint8Array.from(atob(k), (c) => c.charCodeAt(0)));
 export const sha256 = async (s) =>
   toBase64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s))));
 
